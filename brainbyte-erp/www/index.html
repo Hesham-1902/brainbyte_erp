@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrainByte ERP - نظام إدارة الأعمال</title>
+    
+    <!-- CSS Libraries -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#00ff88">
+    
+    <!-- Icons -->
+    <link rel="icon" type="image/x-icon" href="assets/images/logo.png">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <div class="brainbyte-logo">
+                <h1>🧠 BrainByte ERP</h1>
+                <p class="text-muted">جاري تحميل النظام...</p>
+            </div>
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">جاري التحميل...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Installer View -->
+    <div id="view-installer" class="view d-none">
+        <div class="installer-container">
+            <div class="installer-card">
+                <div class="text-center mb-4">
+                    <h1 class="display-6 neon-text">🧠 BrainByte ERP</h1>
+                    <p class="text-muted">تثبيت النظام - الخطوة الأولى</p>
+                </div>
+                
+                <form id="installerForm">
+                    <div class="mb-3">
+                        <label for="installUsername" class="form-label">اسم المستخدم الإداري</label>
+                        <input type="text" class="form-control" id="installUsername" required minlength="3">
+                        <div class="form-text">اسم المستخدم الذي سيدخل به إلى النظام</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="installPassword" class="form-label">كلمة المرور</label>
+                        <input type="password" class="form-control" id="installPassword" required minlength="6">
+                        <div class="form-text">كلمة مرور قوية لا تقل عن 6 أحرف</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="installName" class="form-label">الاسم الكامل</label>
+                        <input type="text" class="form-control" id="installName" required>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="installEmail" class="form-label">البريد الإلكتروني</label>
+                                <input type="email" class="form-control" id="installEmail">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label for="installPhone" class="form-label">رقم الهاتف</label>
+                                <input type="tel" class="form-control" id="installPhone">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100 btn-lg">
+                        <i class="bi bi-gear-fill"></i> تثبيت النظام
+                    </button>
+                </form>
+                
+                <div class="alert alert-info mt-3">
+                    <h6><i class="bi bi-info-circle"></i> ملاحظة مهمة</h6>
+                    <p class="mb-0">هذا الإجراء سينشئ الحساب الإداري الأول فقط. لا توجد بيانات مسبقة في النظام.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login View -->
+    <div id="view-login" class="view d-none">
+        <div class="login-container">
+            <div class="login-card">
+                <div class="text-center mb-4">
+                    <h1 class="display-6 neon-text">🧠 BrainByte ERP</h1>
+                    <p class="text-muted">نظام إدارة الأعمال المتكامل</p>
+                </div>
+                
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">اسم المستخدم</label>
+                        <input type="text" class="form-control" id="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">كلمة المرور</label>
+                        <input type="password" class="form-control" id="password" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 btn-lg">
+                        <i class="bi bi-box-arrow-in-right"></i> تسجيل الدخول
+                    </button>
+                </form>
+                
+                <div class="text-center mt-3">
+                    <a href="#" id="toggleLanguage" class="text-muted">
+                        <i class="bi bi-translate"></i> English
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="appContainer" class="d-none">
+        <!-- Header -->
+        <header id="appHeader" class="app-header">
+            <nav class="navbar navbar-expand-lg navbar-dark">
+                <div class="container-fluid">
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+                    
+                    <a class="navbar-brand" href="#">
+                        <span class="neon-text">🧠 BrainByte ERP</span>
+                    </a>
+
+                    <div class="collapse navbar-collapse" id="navbarContent">
+                        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                            <li class="nav-item">
+                                <a class="nav-link active" href="#dashboard">
+                                    <i class="bi bi-speedometer2"></i> لوحة التحكم
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="d-flex align-items-center">
+                        <!-- Connection Status -->
+                        <span id="connectionBadge" class="badge bg-success me-2">
+                            <i class="bi bi-wifi"></i> <span class="connection-text">متصل</span>
+                        </span>
+                        
+                        <!-- Notifications -->
+                        <div class="dropdown me-2">
+                            <button id="notificationsBell" class="btn btn-outline-light position-relative" data-bs-toggle="dropdown">
+                                <i class="bi bi-bell"></i>
+                                <span id="notificationsCount" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">
+                                    0
+                                </span>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end notification-dropdown">
+                                <div class="dropdown-header">
+                                    <h6>الإشعارات</h6>
+                                </div>
+                                <div id="notificationsList" class="notification-list">
+                                    <!-- Notifications will be loaded here -->
+                                </div>
+                                <div class="dropdown-footer text-center">
+                                    <a href="#" class="text-muted">عرض الكل</a>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- User Menu -->
+                        <div class="dropdown">
+                            <button class="btn btn-outline-light dropdown-toggle" data-bs-toggle="dropdown">
+                                <i class="bi bi-person-circle"></i>
+                                <span id="userName">المستخدم</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li>
+                                    <a class="dropdown-item" href="#profile">
+                                        <i class="bi bi-person"></i> الملف الشخصي
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="#settings">
+                                        <i class="bi bi-gear"></i> الإعدادات
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item" href="#" id="logoutBtn">
+                                        <i class="bi bi-box-arrow-left"></i> تسجيل الخروج
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <div class="app-body">
+            <!-- Sidebar -->
+            <aside id="appSidebar" class="app-sidebar">
+                <nav class="nav flex-column">
+                    <a class="nav-link active" href="#dashboard" data-view="dashboard">
+                        <i class="bi bi-speedometer2"></i>
+                        <span data-translate="dashboard">لوحة التحكم</span>
+                    </a>
+                    <a class="nav-link" href="#products" data-view="products">
+                        <i class="bi bi-box-seam"></i>
+                        <span data-translate="products">المنتجات</span>
+                    </a>
+                    <a class="nav-link" href="#sales" data-view="sales">
+                        <i class="bi bi-receipt"></i>
+                        <span data-translate="sales">المبيعات</span>
+                    </a>
+                    <a class="nav-link" href="#customers" data-view="customers">
+                        <i class="bi bi-people"></i>
+                        <span data-translate="customers">العملاء</span>
+                    </a>
+                    <a class="nav-link" href="#warehouses" data-view="warehouses">
+                        <i class="bi bi-building"></i>
+                        <span data-translate="warehouses">المخازن</span>
+                    </a>
+                    <a class="nav-link" href="#reports" data-view="reports">
+                        <i class="bi bi-graph-up"></i>
+                        <span data-translate="reports">التقارير</span>
+                    </a>
+                    <a class="nav-link" href="#users" data-view="users">
+                        <i class="bi bi-person-badge"></i>
+                        <span data-translate="users">المستخدمين</span>
+                    </a>
+                </nav>
+                
+                <!-- Pinned Shortcuts -->
+                <div id="pinnedShortcuts" class="pinned-shortcuts mt-auto">
+                    <div class="shortcuts-header">
+                        <small class="text-muted">اختصارات سريعة</small>
+                    </div>
+                    <div class="shortcuts-list">
+                        <button class="btn btn-sm btn-outline-secondary shortcut-btn" data-action="quick-sale">
+                            <i class="bi bi-plus-circle"></i> بيع سريع
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary shortcut-btn" data-action="add-product">
+                            <i class="bi bi-plus-lg"></i> منتج جديد
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main id="appMain" class="app-main">
+                <!-- Tabs Bar -->
+                <div id="tabsBar" class="tabs-bar">
+                    <nav>
+                        <div class="nav nav-tabs" id="nav-tab" role="tablist">
+                            <!-- Dynamic tabs will be added here -->
+                        </div>
+                    </nav>
+                </div>
+
+                <!-- Views Container -->
+                <div class="views-container">
+                    <!-- Dashboard View -->
+                    <div id="view-dashboard" class="view">
+                        <div class="container-fluid">
+                            <div class="page-header mb-4">
+                                <h2 class="page-title" data-translate="dashboard">لوحة التحكم</h2>
+                                <div class="page-actions">
+                                    <button class="btn btn-outline-primary btn-sm" id="refreshDashboard">
+                                        <i class="bi bi-arrow-clockwise"></i> تحديث
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- KPI Cards -->
+                            <div class="row">
+                                <div class="col-xl-3 col-md-6 mb-4">
+                                    <div class="card kpi-card">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between">
+                                                <div>
+                                                    <h5 class="card-title">إجمالي المبيعات</h5>
+                                                    <h2 class="card-value" data-kpi="total_sales">0 EGP</h2>
+                                                    <small class="text-success">
+                                                        <i class="bi bi-arrow-up"></i> 0% عن الشهر الماضي
+                                                    </small>
+                                                </div>
+                                                <div class="kpi-icon">
+                                                    <i class="bi bi-currency-dollar"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-xl-3 col-md-6 mb-4">
+                                    <div class="card kpi-card">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between">
+                                                <div>
+                                                    <h5 class="card-title">المنتجات</h5>
+                                                    <h2 class="card-value" data-kpi="products_count">0</h2>
+                                                    <small class="text-muted">إجمالي المنتجات</small>
+                                                </div>
+                                                <div class="kpi-icon">
+                                                    <i class="bi bi-box"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-xl-3 col-md-6 mb-4">
+                                    <div class="card kpi-card">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between">
+                                                <div>
+                                                    <h5 class="card-title">العملاء</h5>
+                                                    <h2 class="card-value" data-kpi="customers_count">0</h2>
+                                                    <small class="text-success">
+                                                        <i class="bi bi-arrow-up"></i> 0 جديد
+                                                    </small>
+                                                </div>
+                                                <div class="kpi-icon">
+                                                    <i class="bi bi-people"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-xl-3 col-md-6 mb-4">
+                                    <div class="card kpi-card">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between">
+                                                <div>
+                                                    <h5 class="card-title">المخازن</h5>
+                                                    <h2 class="card-value" data-kpi="warehouses_count">0</h2>
+                                                    <small class="text-muted">نقاط البيع</small>
+                                                </div>
+                                                <div class="kpi-icon">
+                                                    <i class="bi bi-building"></i>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Charts Section -->
+                            <div class="row">
+                                <div class="col-lg-8">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5>مبيعات الشهر</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <canvas id="salesChart" height="300"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-lg-4">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5>أفضل المنتجات</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <canvas id="productsChart" height="300"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Recent Activity -->
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <h5>أحدث المبيعات</h5>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="table-responsive">
+                                                <table class="table table-striped" id="recentSalesTable">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>رقم الفاتورة</th>
+                                                            <th>العميل</th>
+                                                            <th>المبلغ</th>
+                                                            <th>التاريخ</th>
+                                                            <th>الحالة</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <!-- Recent sales will be loaded here -->
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Products View -->
+                    <div id="view-products" class="view d-none">
+                        <div class="container-fluid">
+                            <div class="page-header mb-4">
+                                <h2 class="page-title" data-translate="products">إدارة المنتجات</h2>
+                                <div class="page-actions">
+                                    <button class="btn btn-primary" id="addProductBtn">
+                                        <i class="bi bi-plus-circle"></i> إضافة منتج
+                                    </button>
+                                    <button class="btn btn-outline-secondary" id="exportProductsBtn">
+                                        <i class="bi bi-download"></i> تصدير
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Filters -->
+                            <div class="card mb-4">
+                                <div class="card-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <input type="text" class="form-control" id="productSearch" placeholder="بحث في المنتجات...">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <select class="form-select" id="categoryFilter">
+                                                <option value="">جميع التصنيفات</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <select class="form-select" id="warehouseFilter">
+                                                <option value="">جميع المخازن</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <button class="btn btn-outline-secondary w-100" id="clearFilters">
+                                                <i class="bi bi-x-circle"></i> مسح
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Products Table -->
+                            <div class="card">
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-striped" id="productsTable">
+                                            <thead>
+                                                <tr>
+                                                    <th width="60">الصورة</th>
+                                                    <th>الاسم</th>
+                                                    <th>SKU</th>
+                                                    <th>الباركود</th>
+                                                    <th>سعر البيع</th>
+                                                    <th>المخزون</th>
+                                                    <th width="120">الإجراءات</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="productsTableBody">
+                                                <!-- Products will be loaded here -->
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    
+                                    <!-- Pagination -->
+                                    <nav aria-label="Product pagination">
+                                        <ul class="pagination justify-content-center" id="productsPagination">
+                                            <!-- Pagination will be generated here -->
+                                        </ul>
+                                    </nav>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add more views as needed -->
+                    <div id="view-sales" class="view d-none">
+                        <div class="container-fluid">
+                            <div class="page-header mb-4">
+                                <h2 class="page-title" data-translate="sales">إدارة المبيعات</h2>
+                                <div class="page-actions">
+                                    <button class="btn btn-primary" id="newSaleBtn">
+                                        <i class="bi bi-plus-circle"></i> فاتورة جديدة
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i> قسم المبيعات قيد التطوير
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="view-customers" class="view d-none">
+                        <div class="container-fluid">
+                            <h2 class="page-title" data-translate="customers">إدارة العملاء</h2>
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i> قسم العملاء قيد التطوير
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="view-warehouses" class="view d-none">
+                        <div class="container-fluid">
+                            <h2 class="page-title" data-translate="warehouses">إدارة المخازن</h2>
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i> قسم المخازن قيد التطوير
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="view-reports" class="view d-none">
+                        <div class="container-fluid">
+                            <h2 class="page-title" data-translate="reports">التقارير والإحصائيات</h2>
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i> قسم التقارير قيد التطوير
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="view-users" class="view d-none">
+                        <div class="container-fluid">
+                            <h2 class="page-title" data-translate="users">إدارة المستخدمين</h2>
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i> قسم المستخدمين قيد التطوير
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="view-profile" class="view d-none">
+                        <div class="container-fluid">
+                            <h2 class="page-title">الملف الشخصي</h2>
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i> قسم الملف الشخصي قيد التطوير
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="view-settings" class="view d-none">
+                        <div class="container-fluid">
+                            <h2 class="page-title">الإعدادات</h2>
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i> قسم الإعدادات قيد التطوير
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Quick Actions FAB -->
+        <button id="quickActionsFab" class="btn btn-primary fab" data-bs-toggle="modal" data-bs-target="#modalQuickActions">
+            <i class="bi bi-lightning"></i>
+        </button>
+
+        <!-- Notification Center -->
+        <div id="notificationCenter" class="notification-center d-none">
+            <div class="notification-header">
+                <h6>مركز الإشعارات</h6>
+                <button type="button" class="btn-close" id="closeNotificationCenter"></button>
+            </div>
+            <div class="notification-list">
+                <!-- Notifications will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Add Product Modal -->
+    <div class="modal fade" id="modalForm" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalFormTitle">إضافة منتج جديد</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="productForm">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">الاسم (عربي) *</label>
+                                    <input type="text" class="form-control" name="name_ar" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">الاسم (إنجليزي)</label>
+                                    <input type="text" class="form-control" name="name_en">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">SKU *</label>
+                                    <input type="text" class="form-control" name="sku" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">الباركود</label>
+                                    <div class="input-group">
+                                        <input type="text" class="form-control" name="barcode">
+                                        <button type="button" class="btn btn-outline-secondary" id="generateBarcodeBtn">
+                                            توليد
+                                        </button>
+                                        <button type="button" class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalBarcodeScan">
+                                            <i class="bi bi-camera"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">سعر الشراء</label>
+                                    <input type="number" class="form-control" name="purchase_price" step="0.01" min="0">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">سعر البيع *</label>
+                                    <input type="number" class="form-control" name="sale_price" step="0.01" min="0" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">التصنيف</label>
+                                    <select class="form-select" name="category_id">
+                                        <option value="">بدون تصنيف</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">الوحدة</label>
+                                    <select class="form-select" name="unit">
+                                        <option value="piece">قطعة</option>
+                                        <option value="kg">كيلو</option>
+                                        <option value="meter">متر</option>
+                                        <option value="box">علبة</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">الوصف</label>
+                            <textarea class="form-control" name="description_ar" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">الحد الأدنى للمخزون</label>
+                            <input type="number" class="form-control" name="min_stock" value="0" min="0">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="button" class="btn btn-primary" id="saveProductBtn">
+                        <i class="bi bi-check-lg"></i> حفظ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barcode Scanner Modal -->
+    <div class="modal fade" id="modalBarcodeScan" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">مسح الباركود</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="barcodeScannerContainer">
+                        <div class="text-center mb-3">
+                            <p class="text-muted">وجه الكاميرا نحو الباركود للمسح</p>
+                        </div>
+                        <video id="barcodeVideo" width="100%" height="300" class="d-none"></video>
+                        <canvas id="barcodeCanvas" class="d-none"></canvas>
+                        <div class="text-center mt-3">
+                            <button class="btn btn-primary" id="startScannerBtn">
+                                <i class="bi bi-camera"></i> بدء المسح
+                            </button>
+                            <button class="btn btn-secondary d-none" id="stopScannerBtn">
+                                <i class="bi bi-stop"></i> إيقاف المسح
+                            </button>
+                        </div>
+                        <div id="scannerResult" class="alert alert-info mt-3 d-none">
+                            <!-- Scanner result will be shown here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions Modal -->
+    <div class="modal fade" id="modalQuickActions" tabindex="-1">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">إجراءات سريعة</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="list-group">
+                        <a href="#" class="list-group-item list-group-item-action" data-action="quick-sale">
+                            <i class="bi bi-receipt"></i> بيع سريع
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action" data-action="add-product">
+                            <i class="bi bi-plus-circle"></i> منتج جديد
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action" data-action="add-customer">
+                            <i class="bi bi-person-plus"></i> عميل جديد
+                        </a>
+                        <a href="#" class="list-group-item list-group-item-action" data-action="quick-report">
+                            <i class="bi bi-graph-up"></i> تقرير سريع
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal fade" id="modalConfirm" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="confirmModalTitle">تأكيد الإجراء</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="confirmModalMessage">هل أنت متأكد من تنفيذ هذا الإجراء؟</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إلغاء</button>
+                    <button type="button" class="btn btn-danger" id="confirmActionBtn">تأكيد</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container position-fixed top-0 end-0 p-3">
+        <!-- Toasts will be added here dynamically -->
+    </div>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.19.1"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <!-- Main Application Script -->
+    <script src="app.js"></script>
+</body>
+</html>
